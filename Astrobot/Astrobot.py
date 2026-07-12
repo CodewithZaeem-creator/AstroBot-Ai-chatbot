@@ -14,7 +14,7 @@ import pyperclip  # For clipboard operations
 # API CONFIGURATION
 # ============================================================================
 
-API_KEY = "Your_api_key"
+API_KEY = "Your_Gemini_api_key"
 client = genai.Client(api_key=API_KEY)
 
 # ============================================================================
