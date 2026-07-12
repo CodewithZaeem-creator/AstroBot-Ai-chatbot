@@ -1,6 +1,6 @@
 # 💬 AstroBot
 
-[![Python 3.8+](https://img.shields.io/badge/Python-3.8%2B-blue?style=flat&logo=python&logoColor=white)](https://www.python.org/downloads/)
+[![Python 3.14+](https://img.shields.io/badge/Python-3.14%2B-blue?style=flat&logo=python&logoColor=white)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Google Gemini API](https://img.shields.io/badge/API-Google%20Gemini-orange?style=flat&logo=google&logoColor=white)](https://ai.google.dev/)
 [![Status: Active](https://img.shields.io/badge/Status-Active-green?style=flat)](https://github.com)
