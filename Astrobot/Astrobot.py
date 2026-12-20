@@ -1,37 +1,94 @@
 """
-GeminiChat - All-in-One Desktop AI Chatbot with Copy Feature
-A complete, single-file application with copy-to-clipboard functionality.
+AstroBot - legacy desktop AI chatbot (CustomTkinter) with copy feature.
+
+This is the original desktop UI, kept as an alternative. The recommended
+version is the web UI in Astrobot/web/ (HTML/CSS/JavaScript):
+
+    python Astrobot/web/server.py
+
+Both read the Gemini API key from the GEMINI_API_KEY / GOOGLE_API_KEY
+environment variable, or from a .env file in the project root / Astrobot
+folder (see .env.example). Never hardcode a real key in this file.
 """
 
-import customtkinter as ctk
-from google import genai
+import os
+import re
 import threading
-import requests
+import urllib.parse
+from pathlib import Path
+
+import customtkinter as ctk
 import pyperclip  # For clipboard operations
+import requests
+from google import genai
 
 
 # ============================================================================
 # API CONFIGURATION
 # ============================================================================
 
-API_KEY = "Your_Gemini_api_key"
-client = genai.Client(api_key=API_KEY)
+def _load_dotenv() -> None:
+    """Load KEY=value pairs from a local .env (real env vars win)."""
+    here = Path(__file__).resolve().parent
+    for env_path in (here.parent / ".env", here / ".env"):
+        try:
+            lines = env_path.read_text(encoding="utf-8").splitlines()
+        except OSError:
+            continue
+        for line in lines:
+            line = line.strip()
+            if not line or line.startswith("#") or "=" not in line:
+                continue
+            key, _, value = line.partition("=")
+            os.environ.setdefault(key.strip(), value.strip().strip("\"'"))
+
+
+_load_dotenv()
+API_KEY = os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY")
+MODEL = os.environ.get("GEMINI_MODEL", "").strip() or "gemini-3.5-flash"
+client = genai.Client(api_key=API_KEY) if API_KEY else None
 
 # ============================================================================
 # AstroBot CLIENT FUNCTIONS (embedded)
 # ============================================================================
 
+def extract_city(prompt: str) -> str:
+    """Extract a possibly multi-word city, e.g. 'weather in New York?'."""
+    match = re.search(
+        r"weather\s+(?:like\s+)?(?:in|for|at)\s+(.+)", prompt, re.IGNORECASE
+    )
+    if not match:
+        return "London"
+    stopwords = {"today", "tomorrow", "tonight", "now", "please", "right"}
+    words = []
+    for word in match.group(1).strip(" ?.!").split():
+        clean = word.strip("?.!,;:")
+        if not clean or clean.lower() in stopwords:
+            break
+        words.append(clean)
+        if len(words) >= 4:
+            break
+    return " ".join(words) or "London"
+
+
 def get_weather(city: str) -> str:
     """Fetch real-time weather data from wttr.in (free, no API key)"""
     try:
-        url = f"https://wttr.in/{city}?format=j1"
-        response = requests.get(url, timeout=5)
+        url = f"https://wttr.in/{urllib.parse.quote(city)}?format=j1"
+        response = requests.get(url, timeout=8)
+        response.raise_for_status()
         data = response.json()
         current = data['current_condition'][0]
         temp = current['temp_C']
+        feels_like = current.get('FeelsLikeC', temp)
         condition = current['weatherDesc'][0]['value']
-        return f"Weather in {city}: {temp}°C, {condition}"
-    except Exception as e:
+        humidity = current.get('humidity', '?')
+        wind = current.get('windspeedKmph', '?')
+        return (
+            f"Weather in {city}: {temp}°C (feels like {feels_like}°C), "
+            f"{condition}, humidity {humidity}%, wind {wind} km/h"
+        )
+    except Exception:
         return "Could not fetch weather data"
 
 
@@ -40,30 +97,39 @@ def ask_AstroBot(prompt: str) -> str:
     Send prompt to AstroBot and get response.
     Automatically detects if user is asking about weather and enriches the prompt.
     """
+    # Check if user is asking about weather (works even without a key)
+    weather_info = None
+    if "weather" in prompt.lower():
+        weather_info = get_weather(extract_city(prompt))
+
+    if client is None:
+        if weather_info and "Could not" not in weather_info:
+            return weather_info
+        return (
+            "AstroBot needs a Gemini API key first. Set the GEMINI_API_KEY "
+            "environment variable, or copy .env.example to .env in the "
+            "project root and paste your key there, then restart. "
+            "Get a free key at https://aistudio.google.com/apikey"
+        )
+
     try:
-        # Check if user is asking about weather
-        if "weather" in prompt.lower():
-            # Extract city name if provided
-            if "weather in" in prompt.lower():
-                city = prompt.split("weather in")[-1].strip().split()[0]
-            else:
-                city = "London"
-            
-            weather_info = get_weather(city)
+        if weather_info:
             enhanced_prompt = f"{prompt}\n\nCurrent real-time info: {weather_info}"
         else:
             enhanced_prompt = prompt
 
         # Call gemini API
         response = client.models.generate_content(
-            model="gemini-3.5-flash",
+            model=MODEL,
             contents=enhanced_prompt,
         )
 
         return response.text
 
     except Exception as e:
-      return f"AstroBot Error: {str(e)}\n\nCheck your API key and internet connection."
+        if weather_info and "Could not" not in weather_info:
+            return weather_info
+        return f"AstroBot Error: {str(e)}\n\nCheck your API key and internet connection."
 
 # ============================================================================
 # GUI APPLICATION (embedded)

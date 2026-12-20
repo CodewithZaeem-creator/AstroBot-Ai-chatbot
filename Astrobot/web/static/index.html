@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="AstroBot — a friendly AI chatbot powered by Google Gemini, with live weather and web search.">
+  <title>AstroBot</title>
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <div class="app">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar" aria-label="Conversations">
+      <div class="sidebar-head">
+        <div class="brand">
+          <span class="brand-orb" aria-hidden="true">🤖</span>
+          <span class="brand-name">AstroBot</span>
+        </div>
+        <button class="icon-btn sidebar-close" id="sidebarClose" type="button"
+                aria-label="Close sidebar">✕</button>
+      </div>
+
+      <button class="new-chat-btn" id="newChatBtn" type="button">
+        <span aria-hidden="true">＋</span> New chat
+      </button>
+
+      <nav class="chat-list" id="chatList" aria-label="Saved chats"></nav>
+
+      <div class="sidebar-foot">
+        <p class="status-pill" id="statusPill" role="status">
+          <span class="status-dot" id="statusDot" aria-hidden="true"></span>
+          <span id="statusText">Checking connection…</span>
+        </p>
+        <p class="sidebar-note">Chats are saved in your browser only.</p>
+      </div>
+    </aside>
+    <div class="scrim" id="scrim" hidden></div>
+
+    <!-- Main column -->
+    <main class="main">
+      <header class="topbar">
+        <button class="icon-btn sidebar-open" id="sidebarOpen" type="button"
+                aria-label="Open sidebar">☰</button>
+        <h1 class="topbar-title" id="chatTitle">New chat</h1>
+        <div class="topbar-actions">
+          <label class="web-toggle" title="Let AstroBot look things up on the internet before answering">
+            <input type="checkbox" id="webSearchToggle">
+            <span class="web-toggle-track" aria-hidden="true"><span class="web-toggle-thumb"></span></span>
+            <span class="web-toggle-label">🌐 Web search</span>
+          </label>
+          <button class="icon-btn" id="exportBtn" type="button"
+                  title="Export this chat as Markdown" aria-label="Export chat as Markdown">⬇</button>
+          <button class="icon-btn" id="themeBtn" type="button"
+                  title="Toggle light / dark theme" aria-label="Toggle theme">☀️</button>
+        </div>
+      </header>
+
+      <section class="messages" id="messages" aria-live="polite" aria-label="Chat messages">
+        <div class="empty-state" id="emptyState">
+          <div class="hero-orb" aria-hidden="true">🤖</div>
+          <h2>Hi, I'm AstroBot</h2>
+          <p>Ask me anything — I can chat, check live weather, and search the web.</p>
+          <div class="chips" id="chips">
+            <button class="chip" type="button" data-prompt="What's the weather in Stockholm?">🌤️ Weather in Stockholm</button>
+            <button class="chip" type="button" data-prompt="Explain how the internet works, simply">🌐 Explain the internet, simply</button>
+            <button class="chip" type="button" data-prompt="What are the latest AI news?" data-web="1">📰 Latest AI news</button>
+            <button class="chip" type="button" data-prompt="Write a short Python function that reverses a string, with an example">🐍 Write some Python</button>
+            <button class="chip" type="button" data-prompt="Give me 5 fun facts about space">🚀 Fun space facts</button>
+          </div>
+        </div>
+      </section>
+
+      <footer class="composer-wrap">
+        <form class="composer" id="composer">
+          <button class="icon-btn mic-btn" id="micBtn" type="button"
+                  title="Voice input" aria-label="Voice input">🎤</button>
+          <label class="sr-only" for="input">Message AstroBot</label>
+          <textarea id="input" rows="1" maxlength="4000"
+                    placeholder="Message AstroBot…  (Enter to send, Shift+Enter for a new line)"
+                    autocomplete="off"></textarea>
+          <button class="send-btn" id="sendBtn" type="submit" aria-label="Send message">
+            <span aria-hidden="true">➤</span>
+          </button>
+        </form>
+        <p class="composer-hint">AstroBot can make mistakes — double-check important answers.</p>
+      </footer>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status" hidden></div>
+  <script src="/static/app.js" defer></script>
+</body>
+</html>
